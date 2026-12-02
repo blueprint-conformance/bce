@@ -486,6 +486,14 @@ const UNPUBLISHED = {
   'docs/launch/landscape-reverify-2026-11-08.md': 'dated launch-verification record, not documentation',
   'docs/launch/skill-listing-drafts.md': 'launch-preparation material, not documentation',
   'docs/launch/openai-plugin-submission.md': 'launch-preparation material, not documentation',
+  'docs/launch/distribution-targets.md': 'launch-preparation material, not documentation',
+  'docs/launch/growth-playbook.md': 'launch-preparation material, not documentation',
+  'docs/launch/launch-day-runbook.md': 'launch-preparation material, not documentation',
+  'docs/launch/linkedin-post.md': 'launch-preparation material, not documentation',
+  'docs/launch/maturity-checklist.md': 'launch-preparation material, not documentation',
+  'docs/launch/reddit-drafts.md': 'launch-preparation material, not documentation',
+  'docs/launch/show-hn-final.md': 'launch-preparation material, not documentation',
+  'docs/launch/x-thread.md': 'launch-preparation material, not documentation',
 };
 
 // Directories swept for publishable markdown when checking IA completeness.

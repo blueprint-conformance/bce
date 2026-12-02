@@ -22,6 +22,11 @@ normative-format changes still follow the declared review process. A bot or agen
 an independent human reviewer. External contributors use a fork; the maintainer's authenticated
 self-ratification path is not a requirement for contributing ordinary code or docs.
 
+## Code of conduct
+
+Participation in this project is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Report
+concerns privately as it describes.
+
 ## Developer Certificate of Origin (DCO)
 
 All contributions must be signed off (`git commit -s`), certifying the
