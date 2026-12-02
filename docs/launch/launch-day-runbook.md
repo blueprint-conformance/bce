@@ -4,9 +4,9 @@
 > submitting, emailing, changing GitHub Settings. **[agent]** prepares text, runs checks, drafts
 > replies and fixes for founder review, and never posts or submits anything.
 >
-> **Suggested T-0:** Tuesday 2026-12-08, Show HN submitted 08:00–09:00 US Eastern (14:00–15:00
+> **Suggested T-0:** Tuesday 2026-12-15, Show HN submitted 08:00–09:00 US Eastern (14:00–15:00
 > CET). Tuesday–Thursday mornings US time are the conventional window; if T-0 slips, keep it on a
-> Tuesday–Thursday and shift every row. Avoid launching into a major US holiday week.
+> Tuesday–Thursday and shift every row. Avoid the US holiday weeks from 2026-12-21 onward; if 12-15 slips, the next good window is mid-January.
 >
 > **Hard gate before T-0** (from [show-hn-draft.md](show-hn-draft.md)): the launch plan names a
 > linked independent witness attestation as a HARD blocker, and [ATTESTATIONS.md](../../ATTESTATIONS.md)
@@ -30,7 +30,7 @@
 
 | Day | [founder] | [agent] |
 |---|---|---|
-| **T-7** (Tue 12-01) | Decide the witness question; send the witness kit to 2–3 people you do not control and ask them to file what they see, pass or fail. Do the Settings-UI items in maturity-checklist.md (social preview, Discussions decision). | Merge-ready check of lanes 1–4; fill placeholders once their PRs merge; re-run every gate locally. |
+| **T-7** (Tue 12-08) | Decide the witness question; send the witness kit to 2–3 people you do not control and ask them to file what they see, pass or fail. Do the Settings-UI items in maturity-checklist.md (social preview, Discussions decision). | Merge-ready check of lanes 1–4; fill placeholders once their PRs merge; re-run every gate locally. |
 | **T-5** | Submit to the Claude plugin directory, Glama and mcp.so (reviews take days, so start now). Submit the awesome-claude-code web form. | Re-verify every link in every draft; diff draft claims against README/STATUS on main. |
 | **T-3** | Dry-run: fresh machine or container, follow the README from zero, time it. | Run the [witness kit](witness-kit.md) replay and `bce demo` from the public registry; report any drift. |
 | **T-1** | Final read of show-hn-final.md. Clear the calendar for T-0 08:00–16:00 US Eastern. | Confirm required CI contexts green on main HEAD; snapshot baseline metrics (below). |
