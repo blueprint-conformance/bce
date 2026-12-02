@@ -1,79 +1,100 @@
 <p align="center">
-
   <picture>
     <source media="(max-width: 600px)" srcset="assets/bce-banner-mobile.svg">
     <img src="assets/bce-banner.svg" alt="bce — architecture that holds while agents move fast. A human-owned blueprint and an agent code change enter the BCE gate. The gate catches a forbidden dependency, names its source line, and blocks the merge.">
   </picture>
 </p>
 
-# Check architectural boundaries in agent-written code
+# bce — catch agent-written code drifting off your architecture
 
-> **Current registry release: v0.6.4.** Verify the exact public identity with
-> `npm view bce-engine@0.6.4 version dist.integrity` before installation. The same exact version is
-> active as the Lane-A trust anchor.
+**Write your architecture down once. bce checks every change against it, whether a person or a coding agent wrote it, names the file and line that crossed a boundary, and blocks the merge.** There is no model in the gate: the same tree and the same blueprint give the same verdict on a laptop, in CI, and inside the agent's own loop.
 
-v0.6.4 fixes a security issue: the source walker skipped symlinked sources, so a violating file
-behind a symlinked file or directory inside a scoped glob was left out of the grade
-([GHSA-2h5p-pxm5-h89w](https://github.com/blueprint-conformance/bce/security/advisories/GHSA-2h5p-pxm5-h89w)).
-It now refuses symlinked sources and over-deep trees under extraction paths. **Upgrade from v0.6.3
-and earlier.** v0.6.3 fixed an earlier issue: a pinned `bce run` (the default, and the evidence path)
-graded a `git archive` tree that a committed `export-ignore` could trim, so a violating file could be left out
-of the grade ([GHSA-q3v2-5j8r-m3ww](https://github.com/blueprint-conformance/bce/security/advisories/GHSA-q3v2-5j8r-m3ww)).
-It now refuses any materialized tree that is missing a tracked file. v0.6.3 also refuses two blueprint files that share one `id@version`, checks extraction
-profile, toolchain and record identity in the bundle and chain verifiers, lets the offline chain
-verifier accept genuine declared-stack records, and stops shipping JS source maps and bin-only CJS
-builds. v0.6.2 added npm identification on Windows when emitting evidence and a production-only
-published `npm-shrinkwrap.json` (~43 MB install instead of ~202 MB). The v0.6.1 line added review
-APIs and CLI workflows (`architecture-review`, `policy-impact`), evidence-bound repair briefs
-(`repair capture`, `repair brief`), workspace-aware stack review, the explicit bounded
-`forbiddenDependencyPath` arm from [RFC-0004](rfcs/RFC-0004-bounded-dependency-path.md), and an
-experimental `forbiddenDependency` compiler API, and retains v0.6.0's native Zod 4 schemas and the
-stack foundation and selected declared-stack enforcement from v0.5.0. It does not add automatic
-repair or registry resolution. Qualify the exact artifact against the source and policy you use; the
-version label alone is not a compatibility guarantee.
+<!-- first-screen:hero-slot:begin — replaceable hero. Swap in a famous-repository hero here; keep one <img> with real alt text inside this slot. tests/readme-first-screen.test.ts pins the slot. -->
+<p align="center">
+  <img src="assets/hero-cast.svg" alt="Animated terminal replay of BCE running the same architectural rule against a drifted tree and a corrected tree. The first run names the forbidden axios edge at src/greeting.plugin.ts line 16 and exits 1; the second scores 100 and exits 0. The exact output remains selectable in the See the gate discriminate section.">
+</p>
+<!-- first-screen:hero-slot:end -->
 
-`bce` gives coding agents a local, deterministic architecture check. A versioned
-`EngineeringBlueprint` records the repository's structural rules. Agents draft those rules from
-your intent, inspect the code, and repair violations; the same engine checks every pull request.
-Humans own the intent and approve policy changes. Agents operate the day-to-day loop.
+## Get started
 
-**Released support (`v0.6.4`):** TypeScript/JavaScript framework-surface AST extraction,
-direct TypeScript/JavaScript module boundaries, a Python import-surface MVP, and structured Python
-module boundaries. Node 22+ is required; the contract remains pre-1.0.
+**In Claude Code**, add this repository as a plugin marketplace and install the `blueprint` plugin:
 
-**Evidence boundary:** a score of 100 means the implemented checks passed over the observed
-surface. Route guard checks find governed call sites; they do not prove authorization, tenant
-isolation, or execution on every path. See the [route evidence limits and correction](docs/first-win.md#route-guard-evidence-boundary),
-including the export forms missed by the immutable v0.3.0 release. Start with a bounded pilot and
-verify realistic violations in your own repository.
+```text
+/plugin marketplace add blueprint-conformance/bce
+/plugin install blueprint@bce
+```
 
-<!-- award-slot: reserved. Activate only in a PR that links an award actually won. -->
+Then ask your agent to use the `blueprint:bce` skill to draft one boundary rule for this repository
+and prove it with a real RED → fix → GREEN. Other agents: [give them one task](#start-with-your-coding-agent).
+
+**From npm**, three commands. No account, hosted service, API key, or repository setup:
+
+```bash
+npm view bce-engine@0.6.4 version dist.integrity
+npm install --save-dev --save-exact bce-engine@0.6.4
+npx --no-install bce demo
+```
+
+On Windows, if PowerShell refuses `npm` or `npx` because "running scripts is disabled on this system",
+run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or type `npm.cmd` / `npx.cmd` in place of `npm` / `npx`.
+
+The demo runs one conforming tree and one drifted tree. Six targeted recipes cover extension
+registration, tenant access, egress, TypeScript and Python module layering, and configuration
+widening; run the boundary closest to your repository:
+
+```bash
+npx --no-install bce demo --list
+npx --no-install bce demo --recipe module-layering
+```
+
+> **v0.6.4 fixes a security issue** (GHSA-2h5p-pxm5-h89w). Upgrade from v0.6.3 and earlier. Advisories,
+> release identity, and what a passing score does and does not mean:
+> [Security and evidence boundary](#security-and-evidence-boundary).
+
+## Why bce
+
+- **Deterministic.** No LLM in the gate. Extraction, evaluation, and scoring are plain code, so a
+  verdict is reproducible rather than a model's opinion.
+- **Fail-closed.** There is no `--skip` flag. When the engine cannot grade honestly it refuses
+  (exit 2), and a refusal counts as red.
+- **Points at the line.** Every violation states what was observed, what the blueprint expected, and
+  the `path#L<line>` where it happened, so an agent can fix the code instead of the rule.
+- **Gates itself.** bce's own main branch runs under its own blueprint on every push:
+  [watch the self-gate](https://blueprint-conformance.github.io/bce/trust/#self-adoption-status).
+- **Evidence you can re-check.** Reports are deterministic and evidence records are hash-chained, so
+  anyone can re-derive a verdict offline without trusting this project.
+
+Humans own the blueprint and approve policy changes. Agents draft rules from your intent, inspect
+the code, and repair violations. **Released support (`v0.6.4`):** TypeScript/JavaScript
+framework-surface AST extraction, direct TypeScript/JavaScript module boundaries, a Python
+import-surface MVP, and structured Python module boundaries. Node 22+ is required; the contract
+remains pre-1.0.
+
+## How it differs
+
+| | Lint boundary rules | dependency-cruiser | ArchUnit-style tests | bce |
+|---|---|---|---|---|
+| Where the rule lives | lint config | cruiser config | test code | a versioned blueprint (JSON with published schemas) |
+| What it checks | module and layer imports | the import graph | code-level assertions | components, dependencies, paths, routes, egress, declared stack |
+| Where it runs | editor and CI | CLI and CI | inside your test runner | CLI, a pinned GitHub Action, and read-only MCP tools for agents |
+| Adopting on existing debt | disable comments or ignore patterns | a known-violations file | frozen violations (`FreezingArchRule`) | committed advisory mode and a shrink-only baseline |
+| What it leaves behind | lint output | report and graph | test results | a scored report and an offline-verifiable evidence record |
+
+They compose: lint for instant editor feedback, bce as the merge contract. If import hygiene is your
+whole problem, dependency-cruiser or an ESLint boundary plugin is lighter. [Read the honest
+comparison](docs/comparison.md), including when to use each tool instead.
 
 <p align="center">
   <a href="https://github.com/blueprint-conformance/bce/actions/workflows/self-gate.yml"><img src="https://github.com/blueprint-conformance/bce/actions/workflows/self-gate.yml/badge.svg" alt="self-gate workflow status"></a>
   <a href="https://github.com/blueprint-conformance/bce/actions/workflows/ci.yml"><img src="https://github.com/blueprint-conformance/bce/actions/workflows/ci.yml/badge.svg" alt="continuous integration workflow status"></a>
-  <img src="assets/badges/tests.svg" alt="tests: 1568">
+  <img src="assets/badges/tests.svg" alt="tests: 1573">
   <a href="https://github.com/blueprint-conformance/bce/releases/latest"><img src="https://github.com/blueprint-conformance/bce/actions/workflows/release.yml/badge.svg" alt="release workflow status"></a>
   <a href="https://blueprint-conformance.github.io/bce/"><img src="https://github.com/blueprint-conformance/bce/actions/workflows/docs-site-check.yml/badge.svg" alt="documentation site check status"></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="license: Apache-2.0"></a>
   <img src="assets/badges/node.svg" alt="node: >=22">
 </p>
 
-[Watch BCE govern its own main branch](https://blueprint-conformance.github.io/bce/trust/#self-adoption-status): live GitHub stages, authenticated self-adoption, and explicit evidence boundaries.
-
-## Watch the context move
-
-<p align="center">
-  <a href="https://blueprint-conformance.github.io/bce/films/#context-spectrum"><img src="https://github.com/blueprint-conformance/bce/releases/download/media-2026-09-07/context-spectrum-preview.gif" alt="Animated preview of the architectural zoom from services to components and code. Open the complete interactive C1–C4 context spectrum."></a>
-</p>
-
-[Explore the interactive C1–C4 spectrum](https://blueprint-conformance.github.io/bce/assets/films/context-spectrum/index.html) · [Watch the films](https://blueprint-conformance.github.io/bce/films/) · [Read the static overview](docs/films.md)
-
-Follow context narrowing into work, inherited rules surviving the zoom, and findings returning as
-evidence for review. This illustrates the wider **reference architecture**; it is not a claim that
-the complete platform loop is released in BCE. C1–C4 here means architectural zoom levels, distinct
-from the engine’s constraint type identifiers. The brief preview plays once; the full film and
-interactive experience have playback controls.
+<!-- award-slot: reserved. Activate only in a PR that links an award actually won. -->
 
 ## Start with your coding agent
 
@@ -90,30 +111,21 @@ Keep setup advisory and present policy changes for my review. Report unsupported
 `run_gate {}` and a new repository to local authoring and onboarding. Your current agent can do
 this with its own tools; BCE needs no additional model account for that path. The blueprint
 inspection tools and review cockpit let humans examine the same contract and evidence.
-
-## Run a real gate
-
-Three commands. No account, hosted service, API key, or repository setup:
-
-```bash
-npm view bce-engine@0.6.4 version dist.integrity
-npm install --save-dev --save-exact bce-engine@0.6.4
-npx --no-install bce demo
-```
-
-On Windows, if PowerShell refuses `npm` or `npx` because "running scripts is disabled on this system",
-run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or type `npm.cmd` / `npx.cmd` in place of `npm` / `npx`.
-
-The released demo runs one conforming tree and one drifted tree. List six targeted recipes for
-extension registration, tenant access, egress, TypeScript and Python module layering, and
-configuration widening, then run the boundary closest to your repository:
-
-```bash
-npx --no-install bce demo --list
-npx --no-install bce demo --recipe module-layering
-```
-
 [Run the released First Win recipes](docs/first-win.md), or keep the zero-argument proof above.
+
+## Watch the context move
+
+<p align="center">
+  <a href="https://blueprint-conformance.github.io/bce/films/#context-spectrum"><img src="https://github.com/blueprint-conformance/bce/releases/download/media-2026-09-07/context-spectrum-preview.gif" alt="Animated preview of the architectural zoom from services to components and code. Open the complete interactive C1–C4 context spectrum."></a>
+</p>
+
+[Explore the interactive C1–C4 spectrum](https://blueprint-conformance.github.io/bce/assets/films/context-spectrum/index.html) · [Watch the films](https://blueprint-conformance.github.io/bce/films/) · [Read the static overview](docs/films.md)
+
+Follow context narrowing into work, inherited rules surviving the zoom, and findings returning as
+evidence for review. This illustrates the wider **reference architecture**; it is not a claim that
+the complete platform loop is released in BCE. C1–C4 here means architectural zoom levels, distinct
+from the engine’s constraint type identifiers. The brief preview plays once; the full film and
+interactive experience have playback controls.
 
 ## The architecture package
 
@@ -150,12 +162,9 @@ for the API, refusals, compatibility boundaries and deferred work.
 
 ## See the gate discriminate
 
-This excerpt is cut from a live engine run on every push. It keeps the decisive lines selectable
-while the [full transcript](docs/launch/hero-demo.txt) retains every emitted detail.
-
-<p align="center">
-  <img src="assets/hero-cast.svg" alt="Animated terminal replay of BCE running the same architectural rule against a drifted tree and a corrected tree. The first run names the forbidden axios edge at src/greeting.plugin.ts line 16 and exits 1; the second scores 100 and exits 0. The exact output remains selectable below.">
-</p>
+The animated replay at the top of this page and this excerpt are cut from a live engine run on
+every push. The excerpt keeps the decisive lines selectable while the
+[full transcript](docs/launch/hero-demo.txt) retains every emitted detail.
 
 ```console
 $ bce gate --repo drift --blueprint-dir blueprint --extractor ast --all
@@ -236,6 +245,63 @@ separately gated. We do not claim that BCE makes agents more successful, cheaper
 <!-- Private fleet telemetry is intentionally excluded from public capability claims. -->
 <!-- fleet-record:end -->
 
+## Security and evidence boundary
+
+**Current registry release: v0.6.4.** Verify the exact public identity with
+`npm view bce-engine@0.6.4 version dist.integrity` before installation. The same exact version is
+active as the Lane-A trust anchor. Compatibility remains pre-1.0: qualify the exact artifact against
+the source and policy you use; the version label alone is not a compatibility guarantee.
+
+### Security advisories
+
+- **[GHSA-2h5p-pxm5-h89w](https://github.com/blueprint-conformance/bce/security/advisories/GHSA-2h5p-pxm5-h89w),
+  fixed in v0.6.4.** The source walker skipped symlinked sources, so a violating file behind a
+  symlinked file or directory inside a scoped glob was left out of the grade. v0.6.4 refuses
+  symlinked sources and over-deep trees under extraction paths. **Upgrade from v0.6.3 and earlier.**
+- **[GHSA-q3v2-5j8r-m3ww](https://github.com/blueprint-conformance/bce/security/advisories/GHSA-q3v2-5j8r-m3ww),
+  fixed in v0.6.3.** A pinned `bce run` (the default, and the evidence path) graded a `git archive`
+  tree that a committed `export-ignore` could trim, so a violating file could be left out of the
+  grade. It now refuses any materialized tree that is missing a tracked file.
+
+Report a vulnerability privately; see [SECURITY.md](SECURITY.md).
+
+### What v0.6.4 carries
+
+- **v0.6.3** also refuses two blueprint files that share one `id@version`, checks extraction
+  profile, toolchain and record identity in the bundle and chain verifiers, lets the offline chain
+  verifier accept genuine declared-stack records, and stops shipping JS source maps and bin-only
+  CJS builds.
+- **v0.6.2** added npm identification on Windows when emitting evidence and a production-only
+  published `npm-shrinkwrap.json` (~43 MB install instead of ~202 MB).
+- **v0.6.1** added review APIs and CLI workflows (`architecture-review`, `policy-impact`),
+  evidence-bound repair briefs (`repair capture`, `repair brief`), workspace-aware stack review, the
+  explicit bounded `forbiddenDependencyPath` arm from [RFC-0004](rfcs/RFC-0004-bounded-dependency-path.md),
+  and an experimental `forbiddenDependency` compiler API.
+- **v0.6.0** added native Zod 4 schemas. **v0.5.0** added the stack foundation and selected
+  declared-stack enforcement, an expanded route-handler inventory, refusal of recognized unsupported
+  or rebound handlers, and a visible call-site evidence limit.
+- It does not add automatic repair or registry resolution.
+
+A fresh registry installation passed all 52 route cases against the exact released archive, and a
+fresh public installation passed 90 declared-stack gate, CLI, MCP, replay, tamper, and refusal
+cases. This release also includes offline review preparation, explicit solo-steward lifecycle
+support, and the local specification; immutable v0.3.0 does not contain those additions.
+
+Its exact npm integrity is
+`sha512-r2CUTrN7CyUkTaz+93giOVOlnzV5FkJ5WzMbEzgV+zwk/Ziu9w2Q+HhkbFerv1O67DzFkqm75FmFsDFjPAP6Jg==`,
+and its source/Action commit is `a3d89e99197a7f0f92267a6f22fad89667272598`. The canonical GitHub
+Release is immutable with the exact tarball, signed payload manifest, signed EvidenceRecord, and
+compliance report attached. [Read the verification record](docs/release-v0.6.4.md).
+
+### What a passing score means
+
+A score of 100 means the implemented checks passed over the observed surface. Route guard checks
+find governed call sites; they do not prove authorization, tenant isolation, or execution on every
+path. See the [route evidence limits and correction](docs/first-win.md#route-guard-evidence-boundary),
+including the export forms missed by the immutable v0.3.0 release. Start with a bounded pilot and
+verify realistic violations in your own repository. What is measured, and by whom, is in
+[Evidence and limits](#evidence-and-limits).
+
 ## Start with your repository
 
 The `v0.6.4` release contains six packaged architecture recipes. Run one, then adapt it with a
@@ -267,24 +333,5 @@ enforcing declared-stack constraint types: exact package pins, closure equality,
 digest-pinned images, and allowed Node versions. Missing, opaque, variable, or conflicting required
 declarations refuse instead of passing. These stack-plane capabilities remain absent from immutable
 v0.3.1, while the enforcement types are absent from immutable v0.4.0.
-
-**Current registry release: v0.6.4.** It fixes GHSA-2h5p-pxm5-h89w (symlinked sources refuse), retains
-v0.6.3's fix for GHSA-q3v2-5j8r-m3ww (pinned runs refuse an incomplete materialized tree) and the
-fail-closed and verifier corrections above, and retains v0.6.2's
-Windows npm identification and production-only shrinkwrap, v0.6.1's architecture review, policy-impact
-preview, repair briefs, and bounded dependency paths, v0.6.0's native Zod 4 schemas, the stack plane
-above, and v0.5.0's expanded route-handler inventory, refusal of recognized unsupported or rebound
-handlers, and visible call-site evidence limit. A fresh registry installation passed all 52 route cases against the
-exact released archive, and a fresh public installation passed 90 declared-stack gate, CLI, MCP,
-replay, tamper, and refusal cases. This release also includes offline review preparation, explicit
-solo-steward lifecycle support, and the local specification; immutable v0.3.0 does not contain
-those additions.
-
-Its exact npm integrity is
-`sha512-r2CUTrN7CyUkTaz+93giOVOlnzV5FkJ5WzMbEzgV+zwk/Ziu9w2Q+HhkbFerv1O67DzFkqm75FmFsDFjPAP6Jg==`,
-and its source/Action commit is `a3d89e99197a7f0f92267a6f22fad89667272598`. The canonical GitHub
-Release is immutable with the exact tarball, signed payload manifest, signed EvidenceRecord, and
-compliance report attached. [Read the verification record](docs/release-v0.6.4.md).
-Compatibility remains pre-1.0.
 
 Apache-2.0 — [license](LICENSE), [notice](NOTICE), and [trademarks](TRADEMARKS.md).

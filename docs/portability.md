@@ -35,7 +35,7 @@ on a daily schedule, on manual dispatch, after the `release` workflow completes,
 requests that change the install documents or `.engine-pin.json`. On Ubuntu, macOS, and Windows,
 with Node 22 and 24, it installs the exact version named in `.engine-pin.json` from the public npm
 registry into empty directories with a cold npm cache. It then runs the fenced commands from the
-README "Run a real gate" section, `docs/quickstart.md`, and `examples/quickstart/README.md`.
+README "Get started" section, `docs/quickstart.md`, and `examples/quickstart/README.md`.
 
 `scripts/public-install-walkthrough.mjs` extracts those commands from the documents, so a
 document that drifts from what works fails the leg. Each command must exit with its documented code:
