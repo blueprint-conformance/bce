@@ -10,7 +10,7 @@
  *
  * Used by .github/workflows/public-install.yml. Dependency-free: node: builtins only.
  *
- *   node scripts/public-install-walkthrough.mjs --doc README.md --section "Run a real gate" \
+ *   node scripts/public-install-walkthrough.mjs --doc README.md --section "Get started" \
  *     --shell bash|pwsh --pin .engine-pin.json --out walkthrough.sh [--execution-policy restricted]
  *
  * --execution-policy restricted (pwsh only) generates a script for Windows PowerShell 5.1 under the

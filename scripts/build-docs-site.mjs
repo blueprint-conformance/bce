@@ -1136,7 +1136,9 @@ function pageHtml({ route, title, bodyHtml, headings, sourceFile, wantToc }) {
   let landingIntro = '';
   if (route === '') {
     pageBody = pageBody.replace(/^<p class="hero">[\s\S]*?<\/p>\n?/, '');
-    pageBody = pageBody.replace(/<h2 id="watch-the-context-move">[\s\S]*?(?=<h2 id="start-with-your-coding-agent">)/, '');
+    // The film section is replaced by the film feature above; remove exactly that section (up to the
+    // next h2), wherever the README places it, so moving it never strips a neighbouring section.
+    pageBody = pageBody.replace(/<h2 id="watch-the-context-move">[\s\S]*?(?=<h2 )/, '');
     const intro = pageBody.match(/^(<h1[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>)\s*/);
     if (intro) {
       landingIntro = intro[1];

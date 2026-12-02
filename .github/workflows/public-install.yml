@@ -7,7 +7,7 @@ name: public-install
 # version named in .engine-pin.json FROM THE PUBLIC NPM REGISTRY into an empty directory and
 # runs the commands taken verbatim from the documents a reader copies them from:
 #
-#   * README.md § "Run a real gate"          (npm view / npm install / npx --no-install bce demo …)
+#   * README.md § "Get started"              (npm view / npm install / npx --no-install bce demo …)
 #   * docs/quickstart.md                     (the one-screen RED → fix → GREEN path)
 #   * examples/quickstart/README.md          (the full walkthrough, including its manual fix)
 #
@@ -101,7 +101,7 @@ jobs:
           gen() {
             node scripts/public-install-walkthrough.mjs "${sh[@]}" --pin .engine-pin.json "$@"
           }
-          gen --doc README.md --section "Run a real gate" --out "$RUNNER_TEMP/readme.$ext"
+          gen --doc README.md --section "Get started" --out "$RUNNER_TEMP/readme.$ext"
           gen --doc docs/quickstart.md --out "$RUNNER_TEMP/docs-quickstart.$ext"
           gen --doc examples/quickstart/README.md --out "$RUNNER_TEMP/example-quickstart.$ext"
           for name in readme docs-quickstart example-quickstart; do
@@ -109,7 +109,7 @@ jobs:
           done
 
       # ---- Linux / macOS: bash -------------------------------------------------------------
-      - name: README "Run a real gate" (bash)
+      - name: README "Get started" (bash)
         if: runner.os != 'Windows'
         shell: bash
         working-directory: ${{ runner.temp }}/consumer-readme
@@ -128,7 +128,7 @@ jobs:
       # ---- Windows: Windows PowerShell 5.1 under a Restricted execution policy ---------------
       # A Restricted policy refuses every script file, the generated one included, so its text is
       # run as a script block: the way a reader's typed commands run in an interactive prompt.
-      - name: README "Run a real gate" (Windows PowerShell, Restricted)
+      - name: README "Get started" (Windows PowerShell, Restricted)
         if: runner.os == 'Windows'
         shell: pwsh
         working-directory: ${{ runner.temp }}/consumer-readme
